@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pagely — Interactive Flipbook Studio</title>
+  <link rel="stylesheet" href="landing.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">Page<span>ly</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#workflow">How it works</a>
+        <a href="#showcase">Preview</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="loginBtn" class="btn btn-ghost" type="button">Log in</button>
+        <a href="pagely_-_flipbook_studio.html" class="btn btn-primary">Create a Flipbook</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill">Browser-based · No watermarks · Instant HTML export</div>
+          <h1>Turn static documents into <span>interactive flipbooks</span> in seconds.</h1>
+          <p class="lead">
+            Convert PDFs, Word documents, Markdown, and image galleries into realistic 3D page-turning publications with built-in read-aloud audio, clickable video hotspots, and full-text search.
+          </p>
+
+          <div class="cta-group">
+            <a href="Pagely – Flipbook Studio.html" class="btn btn-primary btn-lg">Create a Flipbook</a>
+            <button id="heroLoginBtn" class="btn btn-outline btn-lg" type="button">Log in with Google</button>
+          </div>
+
+          <p class="auth-alt">
+            Don’t have an account?
+            <a href="#signup" id="signupLink">Sign up with Google</a> to save books to your personal shelf — or start creating right away with no account required.
+          </p>
+
+          <div class="trust-row">
+            <div><strong>PDF, DOCX, MD &amp; Images</strong><span>Drag &amp; drop conversion</span></div>
+            <div><strong>100% Client-Side</strong><span>Files stay private in your browser</span></div>
+            <div><strong>Mobile Ready</strong><span>Touch swipe &amp; auto-fit view</span></div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="browser-frame">
+            <div class="browser-bar">
+              <span></span><span></span><span></span>
+              <small>Pagely – Flipbook Studio</small>
+            </div>
+            <img
+              src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=1100&q=80"
+              alt="Open editorial magazine and book spread on a clean modern desk"
+              loading="eager"
+            >
+            <div class="floating-card">
+              <div class="fc-dot"></div>
+              <div>
+                <strong>Read Aloud &amp; Hotspots Active</strong>
+                <span>Page 4–5 · Natural voice narration</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Everything you need</span>
+          <h2>Built for effortless digital publishing</h2>
+          <p>Create polished lookbooks, portfolios, manuals, and storybooks without complex desktop software.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="icon-box">📖</div>
+            <h3>Realistic 3D Page Turns</h3>
+            <p>Smooth corner dragging, keyboard arrow navigation, thumbnail strip, and responsive single-page mobile mode.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-box">🔊</div>
+            <h3>Built-in Read Aloud</h3>
+            <p>Listen to any text-based PDF, DOCX, or Markdown book with selectable voices, adjustable speed, and automatic page turning.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-box">🎯</div>
+            <h3>Interactive Hotspots</h3>
+            <p>Draw clickable areas directly onto any page to embed YouTube or Vimeo videos, external links, or pop-up notes.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-box">🔍</div>
+            <h3>Instant Text Search</h3>
+            <p>Search across your entire flipbook with highlighted on-page matches and quick-jump page results.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-box">📚</div>
+            <h3>Personal Google Shelf</h3>
+            <p>Sign in with your Google account to save projects to your personal library and reopen them anytime.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-box">⬇</div>
+            <h3>Standalone HTML Export</h3>
+            <p>Download your finished flipbook—complete with hotspots and search—as a single self-contained HTML file ready to host anywhere.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works / Visual Showcase -->
+    <section id="workflow" class="section section-alt">
+      <div class="container split-grid">
+        <div class="split-media">
+          <img
+            src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1000&q=80"
+            alt="Stack of modern design books and digital reader workspace"
+            loading="lazy"
+          >
+        </div>
+        <div class="split-copy">
+          <span class="eyebrow">Simple workflow</span>
+          <h2>From raw document to shareable flipbook in three steps</h2>
+          <ol class="steps">
+            <li>
+              <strong>1. Drop your file</strong>
+              <span>Upload a PDF, Word document (.docx), Markdown file, or a folder of JPG/PNG/WebP images.</span>
+            </li>
+            <li>
+              <strong>2. Customize &amp; enrich</strong>
+              <span>Adjust flip speed, pick your backdrop color, and draw interactive video or link hotspots onto pages.</span>
+            </li>
+            <li>
+              <strong>3. Save or export</strong>
+              <span>Save to your Google shelf or export a portable HTML file to publish on GitHub Pages or your own site.</span>
+            </li>
+          </ol>
+          <a href="Pagely – Flipbook Studio.html" class="btn btn-primary">Open Flipbook Studio →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Showcase / CTA Banner -->
+    <section id="showcase" class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <div class="cta-banner-copy">
+            <h2>Ready to bring your pages to life?</h2>
+            <p>Jump straight into the studio with zero setup, or sign in with Google to keep your flipbooks organized on your shelf.</p>
+            <div class="cta-group">
+              <a href="Pagely – Flipbook Studio.html" class="btn btn-white btn-lg">Create a Flipbook</a>
+              <button id="bannerLoginBtn" class="btn btn-glass btn-lg" type="button">Log in</button>
+            </div>
+            <p class="auth-alt light">
+              New here? <a href="#signup" id="bannerSignupLink">Create a free shelf with Google</a>
+            </p>
+          </div>
+          <div class="cta-banner-img">
+            <img
+              src="

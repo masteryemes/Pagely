@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pagely – Flipbook Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">Page<span>ly</span></a>
+    <span class="tagline">Turn documents into interactive flipbooks</span>
+    <div class="sp"></div>
+    <button id="demo">Load sample</button>
+    <button id="exp" class="pri">⬇ Export HTML</button>
+    <button id="sv">💾 Save to shelf</button>
+    <div id="g_signin_wrap">
+      <div id="g_id_signin"></div>
+      <button id="si" class="pri" type="button">Sign in with Google</button>
+    </div>
+    <span id="userBadge" class="user-badge" hidden></span>
+    <button id="so" type="button" hidden>Sign out</button>
+    <button id="theme" aria-label="Toggle theme">◐</button>
+  </header>
+
+  <main>
+    <div id="drop">
+      <h2>Drop your file to make a flipbook</h2>
+      <p>PDF, Word (.docx), text/Markdown, or images (JPG, PNG, WebP). Everything stays in your browser.</p>
+      <label class="btn pri">Choose files<input id="file" type="file" hidden multiple accept=".pdf,.docx,.txt,.md,image/*"></label>
+      <div id="prog"><i></i></div>
+      <div id="msg"></div>
+    </div>
+
+    <div id="viewer">
+      <div id="stage"><div id="zoom"><div id="book"></div></div></div>
+      <div class="bar">
+        <button id="first" title="First page">⏮</button>
+        <button id="prev" title="Previous">◀</button>
+        <input id="slider" type="range" min="1" max="1" value="1">
+        <button id="next" title="Next">▶</button>
+        <button id="last" title="Last page">⏭</button>
+        <span id="pn">–</span>
+        <button id="zo" title="Zoom out">−</button>
+        <button id="zi" title="Zoom in">+</button>
+        <button id="auto" title="Auto-play">▷ Auto</button>
+        <button id="ed" title="Add links, videos and notes">✎ Hotspots</button>
+        <button id="rd" title="Read aloud">🔊 Read</button>
+        <button id="th" title="Thumbnails">▦</button>
+        <button id="fs" title="Fullscreen">⛶</button>
+      </div>
+      <div class="bar">
+        <input id="q" placeholder="Search text in this book…">
+        <button id="qb">Search</button>
+        <span id="qc"></span>
+      </div>
+      <div id="res"></div>
+      <div id="thumbs"></div>
+
+      <div id="dlg" class="modal">
+        <div class="card">
+          <h3>Add hotspot</h3>
+          <select id="ht">
+            <option value="link">Link to a web page</option>
+            <option value="video">Video (YouTube, Vimeo or .mp4)</option>
+            <option value="note">Text popup</option>
+          </select>
+          <input id="hu" placeholder="https://…">
+          <div class="row">
+            <button id="hc">Cancel</button>
+            <button id="hk" class="pri">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pop" class="modal">
+        <div class="card wide">
+          <div id="pc"></div>
+          <div class="row">
+            <a id="po" target="_blank" rel="noopener">Open in new tab</a>
+            <button id="px">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="shelf">
+      <h3>My shelf</h3>
+      <div id="shelfGrid"></div>
+    </section>
+
+    <div class="opts">
+      Backdrop <input id="bg" type="color" value="#eef6ff"> ·
+      Flip speed <input id="spd" type="range" min="300" max="1400" value="800"> ·
+      Arrow keys flip pages ·
+      Voice <select id="vc" style="max-width:180px"></select> ·
+      Reading speed <input id="rs" type="range" min=".6" max="1.6" step=".1" value="1">
+    </div>
+  </main>
+
+  <footer>Built with PDF.js, mammoth and StPageFlip</footer>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+  <script src="shelf.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
