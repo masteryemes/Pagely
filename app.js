@@ -509,20 +509,67 @@ $("q").onkeydown = (e) => { if (e.key === "Enter") search(); };
 /* ---------- Read aloud ---------- */
 let reading = false, tok = 0, currentAudio = null;
 
+let voicePollTimer = null;
+
 function loadVoices() {
-  if (!("speechSynthesis" in window)) return;
-  const vs = speechSynthesis.getVoices(), sel = $("vc");
-  if (!vs.length) return;
-  sel.innerHTML = "";
+  const sel = $("vc");
+  if (!sel) return;
+
+  if (!("speechSynthesis" in window)) {
+    sel.innerHTML = '<option value="default">Default device voice</option>';
+    return;
+  }
+
+  const vs = speechSynthesis.getVoices() || [];
+  if (!vs.length) {
+    if (!sel.options.length) {
+      sel.innerHTML = '<option value="default">Default device voice (loading…)</option>';
+    }
+    return;
+  }
+
+  const prevVal = sel.value;
+  sel.innerHTML = '<option value="default">Default device voice</option>';
   vs.forEach((v, i) => {
     const o = document.createElement("option");
-    o.value = i; o.textContent = v.name + " (" + v.lang + ")";
+    o.value = String(i);
+    o.textContent = `${v.name} (${v.lang})`;
     sel.append(o);
   });
-  const pre = (navigator.language || "en").slice(0, 2);
-  const k = vs.findIndex((v) => v.lang.toLowerCase().startsWith(pre));
-  if (k >= 0) sel.value = k;
+
+  if (prevVal && [...sel.options].some((o) => o.value === prevVal)) {
+    sel.value = prevVal;
+  } else {
+    const pre = (navigator.language || "en").slice(0, 2).toLowerCase();
+    const k = vs.findIndex((v) => (v.lang || "").toLowerCase().startsWith(pre));
+    if (k >= 0) sel.value = String(k);
+  }
 }
+
+function startVoiceDiscovery() {
+  if (($("ttsEngine")?.value || "browser") !== "browser") return;
+  loadVoices();
+  clearInterval(voicePollTimer);
+  let attempts = 0;
+  voicePollTimer = setInterval(() => {
+    attempts++;
+    loadVoices();
+    const hasRealVoices = (speechSynthesis.getVoices?.() || []).length > 0;
+    if (hasRealVoices || attempts >= 12) {
+      clearInterval(voicePollTimer);
+      voicePollTimer = null;
+    }
+  }, 400);
+}
+
+if ("speechSynthesis" in window) {
+  startVoiceDiscovery();
+  speechSynthesis.addEventListener("voiceschanged", loadVoices);
+}
+
+$("vc")?.addEventListener("pointerdown", () => {
+  if (($("ttsEngine")?.value || "browser") === "browser") startVoiceDiscovery();
+});
 
 const KOKORO_VOICES = [
   ["af_heart", "Heart (US Female)"],
