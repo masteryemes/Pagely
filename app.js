@@ -507,7 +507,8 @@ $("qb").onclick = search;
 $("q").onkeydown = (e) => { if (e.key === "Enter") search(); };
 
 /* ---------- Read aloud ---------- */
-let reading = false, tok = 0;
+let reading = false, tok = 0, currentAudio = null;
+
 function loadVoices() {
   if (!("speechSynthesis" in window)) return;
   const vs = speechSynthesis.getVoices(), sel = $("vc");
@@ -525,30 +526,39 @@ function loadVoices() {
 if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 
 function stopRead() {
-  reading = false; tok++;
+  reading = false;
+  tok++;
   try { speechSynthesis.cancel(); } catch (e) {}
+  if (currentAudio) {
+    try {
+      currentAudio.pause();
+      currentAudio.src = "";
+    } catch (e) {}
+    currentAudio = null;
+  }
   $("rd").textContent = "🔊 Read";
   $("rd").classList.remove("pri");
 }
 
-function speakPage() {
-  if (!reading || !flip) return;
-  const my = ++tok, i = flip.getCurrentPageIndex(), n = pages.length;
+function getCurrentPageNarrationText() {
+  if (!flip) return "";
+  const i = flip.getCurrentPageIndex(), n = pages.length;
   let t = texts[i] || "";
-  if (i > 0 && i + 1 < n && flip.getOrientation() === "landscape") t += " " + (texts[i + 1] || "");
-  const parts = (t.match(/[^.!?]+[.!?]*\s*/g) || []).map((s) => s.trim()).filter(Boolean);
-  const advance = () => {
-    if (!reading || my !== tok) return;
-    flip.flipNext();
-    setTimeout(() => {
-      if (!reading || my !== tok) return;
-      flip.getCurrentPageIndex() === i ? stopRead() : speakPage();
-    }, 1100);
-  };
+  if (i > 0 && i + 1 < n && flip.getOrientation() === "landscape") {
+    t += " " + (texts[i + 1] || "");
+  }
+  return t.trim();
+}
+
+function speakBrowserSentences(text, onDone) {
+  const my = tok;
+  const parts = (text.match(/[^.!?]+[.!?]*\s*/g) || []).map((s) => s.trim()).filter(Boolean);
+  if (!parts.length) { onDone(); return; }
+
   let k = 0;
   const step = () => {
     if (!reading || my !== tok) return;
-    if (k >= parts.length) { advance(); return; }
+    if (k >= parts.length) { onDone(); return; }
     const u = new SpeechSynthesisUtterance(parts[k++]);
     const v = speechSynthesis.getVoices()[+$("vc").value];
     if (v) { u.voice = v; u.lang = v.lang; }
@@ -560,11 +570,61 @@ function speakPage() {
   step();
 }
 
+async function playNarration(text, onDone) {
+  const my = tok;
+  const engine = $("ttsEngine")?.value || "browser";
+
+  if (engine === "kokoro" && window.PagelyKokoro?.speak) {
+    try {
+      const audioUrl = await window.PagelyKokoro.speak(text, {
+        voice: $("vc").value,
+        speed: +$("rs").value
+      });
+      if (!reading || my !== tok) return;
+      const audio = new Audio(audioUrl);
+      currentAudio = audio;
+      audio.onended = () => { currentAudio = null; if (reading && my === tok) onDone(); };
+      audio.onerror = () => { currentAudio = null; if (reading && my === tok) onDone(); };
+      await audio.play();
+      return;
+    } catch (e) {
+      if (!reading || my !== tok) return;
+      setMsg("AI voice unavailable, falling back to browser voice.");
+    }
+  }
+
+  speakBrowserSentences(text, onDone);
+}
+
+function speakPage() {
+  if (!reading || !flip) return;
+  const my = ++tok;
+  const prevIndex = flip.getCurrentPageIndex();
+  const text = getCurrentPageNarrationText();
+
+  const advance = () => {
+    if (!reading || my !== tok) return;
+    flip.flipNext();
+    setTimeout(() => {
+      if (!reading || my !== tok) return;
+      flip.getCurrentPageIndex() === prevIndex ? stopRead() : speakPage();
+    }, 1100);
+  };
+
+  if (!text) { advance(); return; }
+  playNarration(text, advance);
+}
+
 $("rd").onclick = () => {
   if (reading) { stopRead(); return; }
-  if (!("speechSynthesis" in window)) { setMsg("Read aloud isn’t supported in this browser."); return; }
-  if (!texts.some((t) => t && t.trim())) { setMsg("This book has no text to read (scanned images need OCR)."); return; }
-  reading = true; $("rd").textContent = "⏹ Stop"; $("rd").classList.add("pri"); speakPage();
+  const hasText = texts.some((t) => t && t.trim());
+  const hasKokoro = $("ttsEngine")?.value === "kokoro" && !!window.PagelyKokoro?.speak;
+  if (!hasText) { setMsg("This book has no text to read (scanned images need OCR)."); return; }
+  if (!hasKokoro && !("speechSynthesis" in window)) { setMsg("Read aloud isn’t supported in this browser."); return; }
+  reading = true;
+  $("rd").textContent = "⏹ Stop";
+  $("rd").classList.add("pri");
+  speakPage();
 };
 
 /* ---------- Export standalone HTML ---------- */
