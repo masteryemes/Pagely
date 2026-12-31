@@ -641,8 +641,13 @@ function speakBrowserSentences(text, onDone) {
     if (!reading || my !== tok) return;
     if (k >= parts.length) { onDone(); return; }
     const u = new SpeechSynthesisUtterance(parts[k++]);
-    const v = speechSynthesis.getVoices()[+$("vc").value];
-    if (v) { u.voice = v; u.lang = v.lang; }
+    const rawIdx = $("vc")?.value;
+    const voices = speechSynthesis.getVoices?.() || [];
+    const v = rawIdx !== "default" ? voices[+rawIdx] : null;
+    if (v) {
+      u.voice = v;
+      u.lang = v.lang;
+    }
     u.rate = +$("rs").value;
     u.onend = step;
     u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") stopRead(); };
