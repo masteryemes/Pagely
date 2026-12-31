@@ -523,6 +523,40 @@ function loadVoices() {
   const k = vs.findIndex((v) => v.lang.toLowerCase().startsWith(pre));
   if (k >= 0) sel.value = k;
 }
+
+const KOKORO_VOICES = [
+  ["af_heart", "Heart (US Female)"],
+  ["af_bella", "Bella (US Female)"],
+  ["af_nicole", "Nicole (US Female)"],
+  ["am_adam", "Adam (US Male)"],
+  ["am_michael", "Michael (US Male)"],
+  ["bf_emma", "Emma (UK Female)"],
+  ["bm_george", "George (UK Male)"]
+];
+
+function refreshVoiceList() {
+  const engine = $("ttsEngine")?.value || "browser";
+  const sel = $("vc");
+  if (!sel) return;
+
+  if (engine === "kokoro") {
+    sel.innerHTML = "";
+    KOKORO_VOICES.forEach(([id, label]) => {
+      const o = document.createElement("option");
+      o.value = id;
+      o.textContent = label;
+      sel.append(o);
+    });
+  } else {
+    loadVoices();
+  }
+}
+
+$("ttsEngine")?.addEventListener("change", () => {
+  if (reading) stopRead();
+  refreshVoiceList();
+});
+
 if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 
 function stopRead() {
