@@ -105,17 +105,40 @@ async function loadPDF(file) {
   const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
   const n = Math.min(pdf.numPages, 1000), out = [];
   texts = []; boxes = [];
+
+  const isMobile = window.innerWidth <= 640;
+  const isLarge = n > (isMobile ? 150 : 300);
+  const targetW = isLarge ? 750 : 1100;
+  const jpgQuality = isLarge ? 0.72 : 0.85;
+
   for (let i = 1; i <= n; i++) {
-    const pg = await pdf.getPage(i), base = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: (n>300?750:1100) / base.width });
-    const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+    const pg = await pdf.getPage(i), base = pg.getViewport({ scale: 1 });
+    const vp = pg.getViewport({ scale: targetW / base.width });
+    const c = document.createElement("canvas");
+    c.width = vp.width;
+    c.height = vp.height;
+
     await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
     const tc = await pg.getTextContent();
+
     texts.push(tc.items.map((t) => t.str).join(" "));
     boxes.push(tc.items.filter((t) => t.str.trim()).map((t) => {
       const m = pdfjsLib.Util.transform(vp.transform, t.transform), fh = Math.hypot(m[2], m[3]);
-      return { s: t.str, x: m[4] / vp.width, y: (m[5] - fh * .85) / vp.height, w: t.width * vp.scale / vp.width, h: fh * 1.05 / vp.height };
+      return {
+        s: t.str,
+        x: m[4] / vp.width,
+        y: (m[5] - fh * 0.85) / vp.height,
+        w: t.width * vp.scale / vp.width,
+        h: fh * 1.05 / vp.height
+      };
     }));
-    out.push(c.toDataURL("image/jpeg", .85));
+
+    out.push(c.toDataURL("image/jpeg", jpgQuality));
+
+    // Release canvas backing memory promptly on big PDFs
+    c.width = 0;
+    c.height = 0;
+
     setProg(i / n);
     setMsg(`Rendering page ${i} of ${n}…`);
     if (i === 1) ratio = vp.height / vp.width;
