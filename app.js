@@ -103,10 +103,10 @@ function wrap(x, t, w) {
 /* ---------- Loaders ---------- */
 async function loadPDF(file) {
   const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-  const n = Math.min(pdf.numPages, 300), out = [];
+  const n = Math.min(pdf.numPages, 1000), out = [];
   texts = []; boxes = [];
   for (let i = 1; i <= n; i++) {
-    const pg = await pdf.getPage(i), base = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 1100 / base.width });
+    const pg = await pdf.getPage(i), base = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: (n>300?750:1100) / base.width });
     const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
     await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
     const tc = await pg.getTextContent();
