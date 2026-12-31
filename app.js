@@ -188,19 +188,27 @@ function build(p) {
   if (typeof reading !== "undefined" && reading) stopRead();
   $("auto").textContent = "▷ Auto";
   if (flip) { try { flip.destroy(); } catch (e) {} }
+
   const fresh = document.createElement("div");
   fresh.id = "book";
   $("zoom").replaceChildren(fresh);
-  const W = 480, H = Math.round(W * ratio);
+
+  // Compute page dimensions that ALWAYS fit completely inside #stage
+  const stage = $("stage");
+  const isMobile = window.innerWidth <= 640;
+  const availW = Math.max(240, (stage.clientWidth || window.innerWidth) - (isMobile ? 20 : 40));
+  const availH = Math.max(320, (stage.clientHeight || window.innerHeight * 0.68) - (isMobile ? 20 : 40));
+
+  // In portrait (single page) use full availW; in landscape (2-page spread) halve availW
+  const maxPageW = isMobile ? availW : availW / 2;
+  const W = Math.floor(Math.min(maxPageW, availH / ratio));
+  const H = Math.floor(W * ratio);
+
   fresh.innerHTML = pages.map((s, i) => `<div class="pg" data-i="${i}"><img src="${s}" alt=""><div class="sh" data-i="${i}"></div><div class="hl"></div></div>`).join("");
   flip = new St.PageFlip(fresh, {
     width: W,
     height: H,
-    size: "stretch",
-    minWidth: 240,
-    maxWidth: 760,
-    minHeight: 240 * ratio,
-    maxHeight: 760 * ratio,
+    size: "fixed", // prevents StPageFlip from expanding taller than #stage
     showCover: true,
     maxShadowOpacity: .5,
     drawShadow: true,
@@ -208,16 +216,17 @@ function build(p) {
     usePortrait: true,
     mobileScrollSupport: false
   });
+
   flip.loadFromHTML(fresh.querySelectorAll(".pg"));
-  flip.on("flip", () => { upd(); resetStageScroll(); });
-  flip.on("init", () => { upd(); resetStageScroll(); });
+  flip.on("flip", upd);
+  flip.on("init", upd);
   renderHS();
+
   const sl = $("slider");
   sl.max = pages.length;
   sl.value = 1;
   $("thumbs").innerHTML = pages.map((s, i) => `<img src="${s}" data-i="${i}" alt="Page ${i + 1}">`).join("");
   upd();
-  resetStageScroll();
 }
 
 function upd() {
@@ -225,9 +234,18 @@ function upd() {
   const i = flip.getCurrentPageIndex(), n = pages.length;
   $("slider").value = i + 1;
   $("pn").textContent = (i === 0 || (i === n - 1 && n % 2 === 0) ? `Page ${i + 1}` : `Pages ${i + 1}–${Math.min(i + 2, n)}`) + " / " + n;
-  document.querySelectorAll("#thumbs img").forEach((t) => t.classList.toggle("cur", +t.dataset.i === i || (+t.dataset.i === i + 1 && i > 0)));
-  const cur = document.querySelector("#thumbs img.cur");
-  if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
+
+  const thumbs = $("thumbs");
+  thumbs.querySelectorAll("img").forEach((t) => {
+    t.classList.toggle("cur", +t.dataset.i === i || (+t.dataset.i === i + 1 && i > 0));
+  });
+
+  // Scroll ONLY the thumbnail strip horizontally — never scroll the main page window
+  const cur = thumbs.querySelector("img.cur");
+  if (cur) {
+    const targetLeft = cur.offsetLeft - (thumbs.clientWidth / 2) + (cur.clientWidth / 2);
+    thumbs.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+  }
 }
 
 function go(f) { if (flip) f(flip); }
@@ -244,7 +262,7 @@ $("th").onclick = () => $("thumbs").classList.toggle("hide");
 const setZ = (z) => {
   zoom = Math.max(.6, Math.min(2.2, z));
   $("zoom").style.transform = `scale(${zoom})`;
-  resetStageScroll();
+  $("stage").style.overflow = zoom > 1 ? "auto" : "hidden";
 };
 $("zi").onclick = () => setZ(zoom + .2);
 $("zo").onclick = () => setZ(zoom - .2);
